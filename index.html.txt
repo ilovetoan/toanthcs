@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lớp Toán THCS Thanh Sơn - Ôn Tập Lớp 6, 7, 8, 9 | 0354.099.566</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phông chữ Inter thân thiện, dễ đọc tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn gọn gàng */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Hiệu ứng rung nhẹ cho nút gọi điện */
+        @keyframes ring {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(-10deg); }
+            20%, 40% { transform: rotate(10deg); }
+            50% { transform: rotate(0deg); }
+        }
+        .animate-ring {
+            animation: ring 2.8s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- ==================== THÔNG BÁO TOAST (THAY THẾ ALERT) ==================== -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- ==================== THANH ĐIỀU HƯỚNG (STICKY HEADER) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo & Tên lớp -->
+                <a href="#trang-chu" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition">
+                        ∑
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Toán THCS Thanh Sơn</div>
+                        <div class="text-xs text-slate-500 font-medium hidden sm:block">Vững kiến thức • Chắc điểm cao</div>
+                    </div>
+                </a>
+
+                <!-- Menu chính (Desktop) -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="#trang-chu" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50 transition">Trang chủ</a>
+                    <a href="#nhiem-vu" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50 transition flex items-center gap-1">
+                        <span>🔥</span> Nhiệm vụ & Chuỗi
+                    </a>
+                    <a href="#on-tap" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50 transition">Ôn tập Lớp 6–9</a>
+                    <a href="#cong-dong" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50 transition">Bạn bè & Tài liệu</a>
+                    <a href="#ban-do" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50 transition">Lớp học & Chỉ đường</a>
+                </nav>
+
+                <!-- Khu vực bên phải: Chuỗi học sinh + Hotline + Nút Mobile Menu -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Badge Chuỗi nhanh -->
+                    <a href="#nhiem-vu" title="Chuỗi ngày học chăm chỉ của bạn" class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold hover:bg-orange-100 transition">
+                        <span class="text-base">🔥</span>
+                        <span id="header-streak-count">7</span>
+                        <span class="hidden sm:inline">ngày</span>
+                    </a>
+
+                    <!-- Nút Hotline nổi bật -->
+                    <a href="tel:0354099566" class="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition">
+                        <svg class="w-4 h-4 animate-ring" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+                        <span>0354.099.566</span>
+                    </a>
+
+                    <!-- Nút mở menu trên điện thoại -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Mở menu" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile thả xuống -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#trang-chu" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">Trang chủ</a>
+            <a href="#nhiem-vu" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-orange-600 hover:bg-orange-50">🔥 Nhiệm vụ & Chuỗi chăm chỉ</a>
+            <a href="#on-tap" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">📚 Ôn tập Toán Lớp 6 – 9</a>
+            <a href="#cong-dong" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">🤝 Kết bạn & Chia sẻ tài liệu</a>
+            <a href="#ban-do" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">📍 Lớp dạy thêm & Chỉ đường</a>
+            <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                <a href="tel:0354099566" class="flex items-center justify-center gap-2 w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow">
+                    📞 Gọi ngay: 0354.099.566
+                </a>
+                <a href="https://www.google.com/maps/search/?api=1&query=SN168+tổ+2+phố+Vàng+Thanh+Sơn+Phú+Thọ" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 w-full bg-emerald-600 text-white py-3 rounded-xl font-bold shadow">
+                    🗺️ Chỉ đường tới SN168, phố Vàng
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 1. HERO BANNER ==================== -->
+    <section id="trang-chu" class="relative overflow-hidden bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white">
+        <!-- Họa tiết nền toán học tinh tế -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden text-6xl font-bold">
+            <span class="absolute top-8 left-10">π</span>
+            <span class="absolute top-24 right-16">√x</span>
+            <span class="absolute bottom-12 left-1/4">a²+b²=c²</span>
+            <span class="absolute bottom-10 right-1/3">Δ</span>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Cột nội dung chính -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-amber-200">
+                        <span>🎓</span> Tuyển sinh lớp Toán 6, 7, 8, 9 & Ôn thi vào lớp 10
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                        Học Tốt Toán THCS – <span class="text-amber-300">Vững Nền Tảng</span>, Bứt Phá Điểm Cao
+                    </h1>
+
+                    <p class="text-blue-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Không gian tự học Toán mỗi ngày dành cho học sinh cấp 2: giữ chuỗi chăm chỉ, hoàn thành nhiệm vụ hàng ngày, kết bạn chia sẻ đề cương và kèm sát trực tiếp tại lớp dạy thêm.
+                    </p>
+
+                    <!-- Khối thông tin liên hệ & địa chỉ nổi bật ngay trên Banner -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <a href="tel:0354099566" class="flex items-start gap-3 group">
+                            <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0 font-bold text-lg shadow group-hover:scale-105 transition">
+                                📞
+                            </div>
+                            <div>
+                                <div class="text-xs text-blue-200 font-medium">Hotline / Zalo Tư Vấn</div>
+                                <div class="text-lg font-extrabold text-white group-hover:text-amber-300 transition">0354.099.566</div>
+                            </div>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=SN168+tổ+2+phố+Vàng+Thanh+Sơn+Phú+Thọ" target="_blank" rel="noopener" class="flex items-start gap-3 group">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-400 text-slate-900 flex items-center justify-center shrink-0 font-bold text-lg shadow group-hover:scale-105 transition">
+                                📍
+                            </div>
+                            <div>
+                                <div class="text-xs text-blue-200 font-medium">Địa chỉ lớp dạy thêm</div>
+                                <div class="text-sm font-bold text-white group-hover:text-emerald-300 transition">SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Nút kêu gọi hành động -->
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="#nhiem-vu" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition">
+                            <span>🔥</span> Làm nhiệm vụ hôm nay
+                        </a>
+                        <a href="#ban-do" class="inline-flex items-center justify-center gap-2 bg-white text-blue-900 hover:bg-blue-50 font-bold px-6 py-3.5 rounded-xl shadow-md transition">
+                            <span>🗺️</span> Đăng ký học & Xem bản đồ
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cột thẻ tóm tắt nhanh của Học sinh (Hero Card) -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white text-slate-800 rounded-3xl p-6 shadow-2xl border border-blue-100 space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center text-lg">
+                                    HS
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-900">Xin chào, Minh Khôi!</div>
+                                    <div class="text-xs text-slate-500">Học sinh Lớp 8A • Huy hiệu: <span class="text-amber-600 font-semibold">🐝 Ong Chăm Chỉ</span></div>
+                                </div>
+                            </div>
+                            <span class="bg-orange-100 text-orange-700 font-extrabold text-sm px-3 py-1 rounded-full">
+                                🔥 <span id="hero-streak-count">7</span> ngày
+                            </span>
+                        </div>
+
+                        <!-- Tiến độ nhiệm vụ trong ngày -->
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                <span class="text-slate-700">Tiến độ nhiệm vụ hôm nay</span>
+                                <span class="text-blue-600"><span id="hero-quest-done">1</span>/3 hoàn thành</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                                <div id="hero-progress-bar" class="bg-gradient-to-r from-orange-400 to-amber-500 h-3 rounded-full transition-all duration-500" style="width: 33%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Hoạt động bạn bè mới nhất -->
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Hoạt động bạn bè mới</div>
+                            <div class="flex items-center gap-2.5 text-sm">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                <p class="text-slate-700 truncate"><strong>Bảo Ngọc (8A)</strong> vừa chia sẻ <em>Sơ đồ Hằng đẳng thức</em></p>
+                            </div>
+                            <div class="flex items-center gap-2.5 text-sm">
+                                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                                <p class="text-slate-700 truncate"><strong>Gia Huy (9B)</strong> vừa đạt mốc chuỗi <strong>14 ngày</strong> 🔥</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <div class="text-sm font-bold text-slate-700">Điểm tích lũy: <span id="hero-xp" class="text-indigo-600">240 XP</span></div>
+                            <a href="#nhiem-vu" class="text-sm font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                Vào làm bài ngay →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. CHUỖI CHĂM CHỈ & NHIỆM VỤ HÀNG NGÀY ==================== -->
+    <section id="nhiem-vu" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="inline-block bg-orange-100 text-orange-700 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Tạo thói quen tự học mỗi ngày</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Chuỗi Chăm Chỉ & Nhiệm Vụ Hàng Ngày</h2>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base">Chỉ cần 10–15 phút ôn Toán mỗi ngày để giữ lửa chuỗi, nhận điểm thưởng XP và đổi quà trực tiếp tại lớp học ở phố Vàng!</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Cột trái: Bảng Chuỗi Chăm Chỉ (Streak) -->
+            <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-900">Chuỗi Học Tập Của Bạn</h3>
+                        <p class="text-xs text-slate-500">Hoàn thành đủ 3 nhiệm vụ để thắp sáng hôm nay</p>
+                    </div>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 text-white flex flex-col items-center justify-center shadow-md">
+                        <span class="text-xl leading-none">🔥</span>
+                        <span id="streak-big-number" class="text-sm font-extrabold leading-tight">7</span>
+                    </div>
+                </div>
+
+                <!-- Lịch 7 ngày trong tuần -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                    <div class="grid grid-cols-7 gap-2 text-center">
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T2</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T3</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T4</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T5</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T6</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-semibold text-slate-500">T7</span>
+                            <div class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-sm">🔥</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="text-xs font-bold text-blue-700">Nay</span>
+                            <div id="today-fire-icon" class="w-9 h-9 rounded-full bg-amber-100 border-2 border-dashed border-orange-400 text-orange-500 flex items-center justify-center font-bold transition-all">
+                                ?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mốc huy hiệu & Khiên bảo vệ -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                        <span>Mốc tiếp theo: <strong>14 ngày (Chiến Binh Toán Học)</strong></span>
+                        <span id="streak-milestone-text">7/14</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="streak-milestone-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 50%;"></div>
+                    </div>
+                    <div class="flex items-center justify-between bg-blue-50 border border-blue-100 rounded-xl p-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">🛡️</span>
+                            <div>
+                                <div class="text-xs font-bold text-blue-900">Khiên bảo vệ chuỗi: 2 lượt</div>
+                                <div class="text-[11px] text-blue-700">Giúp giữ lửa nếu bạn lỡ bận ôn thi môn khác</div>
+                            </div>
+                        </div>
+                        <button onclick="showToast('Khiên bảo vệ sẽ tự động kích hoạt nếu bạn lỡ quên học 1 ngày!', 'info')" class="text-xs font-bold text-blue-700 hover:underline shrink-0">Xem</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Danh sách 3 Nhiệm Vụ Hàng Ngày (Tương tác thật) -->
+            <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-900">🎯 Nhiệm Vụ Hôm Nay</h3>
+                        <p class="text-xs text-slate-500">Làm đủ 3/3 nhiệm vụ để nhận hộp quà +50 XP & tăng chuỗi ngày</p>
+                    </div>
+                    <span id="quest-badge-status" class="bg-blue-50 text-blue-700 font-bold text-xs px-3 py-1.5 rounded-full">
+                        Đã xong 1 / 3 nhiệm vụ
+                    </span>
+                </div>
+
+                <!-- Nhiệm vụ 1 (Đã hoàn thành mẫu) -->
+                <div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold">✓</div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm sm:text-base line-through decoration-emerald-600/60">1. Khởi động: Ôn 7 Hằng đẳng thức đáng nhớ</div>
+                            <div class="text-xs text-emerald-700 font-medium mt-0.5">Đã hoàn thành • Nhận +10 XP</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg shrink-0">Xong</span>
+                </div>
+
+                <!-- Nhiệm vụ 2 (Tương tác làm bài trắc nghiệm nhanh) -->
+                <div id="quest-2-card" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition">
+                    <div class="flex items-start gap-3">
+                        <div id="quest-2-icon" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 font-extrabold">2</div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm sm:text-base">Luyện tập: Giải nhanh 2 câu trắc nghiệm Toán THCS</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Mức độ: Trung bình • Thưởng <span class="text-amber-600 font-bold">+20 XP</span></div>
+                        </div>
+                    </div>
+                    <button id="quest-2-btn" onclick="openQuizModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                        Làm ngay
+                    </button>
+                </div>
+
+                <!-- Nhiệm vụ 3 (Tương tác chia sẻ / thả tim tài liệu) -->
+                <div id="quest-3-card" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-orange-300 transition">
+                    <div class="flex items-start gap-3">
+                        <div id="quest-3-icon" class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 font-extrabold">3</div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm sm:text-base">Tương tác: Thả tim hoặc chia sẻ 1 tài liệu với bạn bè</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Mức độ: Dễ • Thưởng <span class="text-amber-600 font-bold">+15 XP</span></div>
+                        </div>
+                    </div>
+                    <a id="quest-3-btn" href="#cong-dong" class="text-center bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                        Đi tới Cộng đồng
+                    </a>
+                </div>
+
+                <!-- Hộp quà thưởng khi đủ 3/3 -->
+                <div id="daily-reward-box" class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🎁</span>
+                        <div>
+                            <div class="font-bold text-amber-900 text-sm">Hộp quà Chăm Chỉ hôm nay</div>
+                            <div id="reward-status-text" class="text-xs text-amber-700">Hoàn thành nốt 2 nhiệm vụ để mở khóa +50 XP & giữ lửa chuỗi!</div>
+                        </div>
+                    </div>
+                    <button id="claim-reward-btn" disabled onclick="claimDailyReward()" class="bg-slate-200 text-slate-400 text-xs font-bold px-4 py-2 rounded-xl cursor-not-allowed transition shrink-0">
+                        Chưa mở
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. KHU VỰC ÔN TẬP THEO KHỐI (LỚP 6 - 9) ==================== -->
+    <section id="on-tap" class="py-14 md:py-20 bg-white border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="inline-block bg-blue-100 text-blue-700 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Chương trình GDPT 2018</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kho Kiến Thức & Ôn Tập Lớp 6 – 9</h2>
+                    <p class="text-slate-600 mt-1 text-sm sm:text-base">Chọn khối lớp để xem công thức trọng tâm và bài tập tự luyện có đáp án chi tiết.</p>
+                </div>
+                <!-- Bộ lọc chọn lớp -->
+                <div class="flex flex-wrap gap-2" id="grade-tabs">
+                    <button onclick="selectGrade(6)" data-grade="6" class="grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">Toán 6</button>
+                    <button onclick="selectGrade(7)" data-grade="7" class="grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">Toán 7</button>
+                    <button onclick="selectGrade(8)" data-grade="8" class="grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition">Toán 8</button>
+                    <button onclick="selectGrade(9)" data-grade="9" class="grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">Toán 9 (Thi vào 10)</button>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ tổng quan khối lớp -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div onclick="selectGrade(6)" class="cursor-pointer group bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-2xl p-5 transition">
+                    <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 font-extrabold text-lg flex items-center justify-center mb-3 group-hover:scale-105 transition">6</div>
+                    <h3 class="font-extrabold text-slate-900 text-lg">Toán Lớp 6</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Số tự nhiên, Số nguyên, Phân số & Hình học trực quan lấy gốc cấp 2.</p>
+                </div>
+                <div onclick="selectGrade(7)" class="cursor-pointer group bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-2xl p-5 transition">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-lg flex items-center justify-center mb-3 group-hover:scale-105 transition">7</div>
+                    <h3 class="font-extrabold text-slate-900 text-lg">Toán Lớp 7</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Số hữu tỉ, Đa thức một biến, Tam giác bằng nhau & trình bày tự luận chuẩn.</p>
+                </div>
+                <div onclick="selectGrade(8)" class="cursor-pointer group bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-2xl p-5 transition">
+                    <div class="w-11 h-11 rounded-xl bg-violet-100 text-violet-700 font-extrabold text-lg flex items-center justify-center mb-3 group-hover:scale-105 transition">8</div>
+                    <h3 class="font-extrabold text-slate-900 text-lg">Toán Lớp 8</h3>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Hằng đẳng thức, Phân thức đại số, Tứ giác, Định lý Thales & Tam giác đồng dạng.</p>
+                </div>
+                <div onclick="selectGrade(9)" class="cursor-pointer group bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 hover:border-orange-400 rounded-2xl p-5 transition">
+                    <div class="w-11 h-11 rounded-xl bg-orange-500 text-white font-extrabold text-lg flex items-center justify-center mb-3 group-hover:scale-105 transition">9</div>
+                    <h3 class="font-extrabold text-slate-900 text-lg">Toán Lớp 9 ⭐</h3>
+                    <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">Hệ phương trình, Định lý Vi-ét, Đường tròn & Tổng ôn luyện đề thi vào 10 Phú Thọ.</p>
+                </div>
+            </div>
+
+            <!-- Khung xem nhanh bài học mẫu theo khối lớp đang chọn -->
+            <div id="grade-preview-box" class="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-200">
+                <!-- Nội dung được render động bằng JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. CỘNG ĐỒNG: KẾT BẠN & CHIA SẺ TÀI LIỆU ==================== -->
+    <section id="cong-dong" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Cùng nhau tiến bộ • Có giáo viên kiểm duyệt</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kết Bạn & Chia Sẻ Tài Liệu Học Tập</h2>
+                <p class="text-slate-600 mt-1 text-sm sm:text-base">Nhắc bạn giữ lửa chuỗi mỗi ngày và chia sẻ sơ đồ tư duy, vở ghi đẹp, đề cương ôn thi.</p>
+            </div>
+            <button onclick="openShareModal()" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl shadow-md transition shrink-0">
+                <span>📤</span> Chia sẻ tài liệu mới
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Cột trái: Danh sách bạn bè & Bảng xếp hạng chăm chỉ -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Bạn bè cùng lớp -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-extrabold text-slate-900">🤝 Bạn bè cùng lớp (4)</h3>
+                        <span class="text-xs text-blue-600 font-semibold">Đang trực tuyến</span>
+                    </div>
+                    <div class="space-y-3" id="friends-list">
+                        <!-- Bạn 1 -->
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-pink-100 text-pink-700 font-bold flex items-center justify-center shrink-0 text-sm">BN</div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-900 truncate">Bảo Ngọc (8A)</div>
+                                    <div class="text-xs text-orange-600 font-semibold">🔥 12 ngày • Đã học</div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">✓ Xong</span>
+                        </div>
+                        <!-- Bạn 2 (Chưa học hôm nay -> Có nút Nhắc bạn) -->
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-sm">ĐA</div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-900 truncate">Đức Anh (8A)</div>
+                                    <div class="text-xs text-slate-500">🔥 5 ngày • Chưa học nay</div>
+                                </div>
+                            </div>
+                            <button onclick="nudgeFriend(this, 'Đức Anh')" class="text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1.5 rounded-lg transition shrink-0">
+                                🔔 Nhắc bài
+                            </button>
+                        </div>
+                        <!-- Bạn 3 (Gợi ý kết bạn) -->
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center shrink-0 text-sm">GH</div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-900 truncate">Gia Huy (9B)</div>
+                                    <div class="text-xs text-orange-600 font-semibold">🔥 14 ngày • Gợi ý</div>
+                                </div>
+                            </div>
+                            <button onclick="addFriend(this, 'Gia Huy')" class="text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg transition shrink-0">
+                                + Kết bạn
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng vàng Top Học Sinh Chăm Chỉ -->
+                <div class="bg-gradient-to-br from-indigo-900 to-blue-900 text-white rounded-3xl p-5 shadow-md">
+                    <h3 class="font-extrabold text-base mb-4 flex items-center gap-2">
+                        <span>🏆</span> Top Chăm Chỉ Tuần Này
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg">🥇</span>
+                                <span class="font-bold">Nguyễn Gia Huy (9B)</span>
+                            </div>
+                            <span class="font-extrabold text-amber-300">🔥 14 ngày</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg">🥈</span>
+                                <span class="font-bold">Trần Bảo Ngọc (8A)</span>
+                            </div>
+                            <span class="font-extrabold text-amber-300">🔥 12 ngày</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg">🥉</span>
+                                <span class="font-bold">Lê Thảo My (7C)</span>
+                            </div>
+                            <span class="font-extrabold text-amber-300">🔥 10 ngày</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Bảng tin chia sẻ tài liệu của học sinh -->
+            <div class="lg:col-span-8 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-slate-900 text-lg">📚 Tài liệu bạn bè mới chia sẻ</h3>
+                    <span class="text-xs text-slate-500">Bấm ❤️ để hoàn thành Nhiệm vụ 3</span>
+                </div>
+
+                <div id="shared-docs-list" class="space-y-4">
+                    <!-- Tài liệu 1 -->
+                    <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-blue-200 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-full bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm">BN</div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">Trần Bảo Ngọc <span class="font-normal text-slate-500">• Lớp 8</span></div>
+                                    <div class="text-xs text-slate-400">Chia sẻ công khai • 2 giờ trước</div>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                                ✓ Thầy/Cô đã kiểm chứng
+                            </span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Sơ đồ tư duy 7 Hằng đẳng thức & Cách phân tích đa thức thành nhân tử</h4>
+                        <p class="text-sm text-slate-600 mt-1">Mình tự vẽ lại sơ đồ tóm tắt 4 phương pháp phân tích đa thức hay ra trong bài kiểm tra giữa kỳ 1, các bạn tải về ôn cùng nhé!</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="likeDocument(this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition">
+                                    <span>❤️</span> <span class="like-count">18</span> Thích
+                                </button>
+                                <button onclick="showToast('Đã lưu tài liệu vào thư viện cá nhân của bạn!', 'success')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition">
+                                    <span>🔖</span> Lưu lại
+                                </button>
+                            </div>
+                            <button onclick="showToast('Đang mở xem trước tài liệu PDF...', 'info')" class="text-xs font-bold text-blue-600 hover:underline">
+                                📄 Xem tài liệu (PDF • 1.2MB)
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Tài liệu 2 -->
+                    <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-blue-200 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center text-sm">GH</div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">Nguyễn Gia Huy <span class="font-normal text-slate-500">• Lớp 9</span></div>
+                                    <div class="text-xs text-slate-400">Chia sẻ công khai • Hôm qua</div>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                                ✓ Thầy/Cô đã kiểm chứng
+                            </span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base">Tổng hợp 15 dạng bài rút gọn biểu thức chứa căn thi vào lớp 10 Phú Thọ</h4>
+                        <p class="text-sm text-slate-600 mt-1">Tổng hợp các câu rút gọn trong đề thi vào 10 các năm gần đây kèm lưu ý điều kiện xác định để không bị mất điểm oan.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="likeDocument(this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition">
+                                    <span>❤️</span> <span class="like-count">26</span> Thích
+                                </button>
+                                <button onclick="showToast('Đã lưu tài liệu vào thư viện cá nhân của bạn!', 'success')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition">
+                                    <span>🔖</span> Lưu lại
+                                </button>
+                            </div>
+                            <button onclick="showToast('Đang mở xem trước bộ đề rút gọn lớp 9...', 'info')" class="text-xs font-bold text-blue-600 hover:underline">
+                                📄 Xem tài liệu (PDF • 2.4MB)
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. GIỚI THIỆU LỚP HỌC THÊM & LỊCH HỌC ==================== -->
+    <section class="py-14 md:py-20 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Thông tin giáo viên & cam kết -->
+                <div class="lg:col-span-6 space-y-5">
+                    <span class="inline-block bg-blue-100 text-blue-700 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Lớp dạy thêm chất lượng tại Thanh Sơn</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kèm Sát Từng Học Sinh – Báo Cáo Định Kỳ Cho Phụ Huynh</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Lớp học được tổ chức với sĩ số vừa phải để giáo viên theo sát từng em. Phân nhóm rõ ràng giữa lớp lấy lại gốc căn bản và lớp nâng cao luyện thi vào 10 THPT.
+                    </p>
+                    <ul class="space-y-3 text-sm text-slate-700">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-emerald-600 font-bold mt-0.5">✔</span>
+                            <span><strong>Kiểm tra đầu vào miễn phí</strong> để xếp lớp phù hợp đúng năng lực của con.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-emerald-600 font-bold mt-0.5">✔</span>
+                            <span><strong>Kết hợp học trực tiếp & ôn tập online</strong> (giữ chuỗi chăm chỉ, làm nhiệm vụ hàng ngày).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-emerald-600 font-bold mt-0.5">✔</span>
+                            <span><strong>Cập nhật điểm số & chuyên cần</strong> trực tiếp cho phụ huynh qua Zalo <a href="https://zalo.me/0354099566" target="_blank" rel="noopener" class="font-bold text-blue-700 underline">0354.099.566</a>.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bảng lịch học dự kiến -->
+                <div class="lg:col-span-6 bg-slate-50 rounded-3xl p-6 border border-slate-200">
+                    <h3 class="font-extrabold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                        <span>🗓️</span> Lịch Học Dự Kiến Các Khối Lớp
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                                    <th class="pb-3 font-bold">Khối lớp</th>
+                                    <th class="pb-3 font-bold">Lịch học</th>
+                                    <th class="pb-3 font-bold">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200/70">
+                                <tr>
+                                    <td class="py-3 font-bold text-slate-900">Toán Lớp 6</td>
+                                    <td class="py-3 text-slate-600">Thứ 2 & Thứ 5 (17h30 – 19h00)</td>
+                                    <td class="py-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">Đang nhận HS</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-bold text-slate-900">Toán Lớp 7</td>
+                                    <td class="py-3 text-slate-600">Thứ 3 & Thứ 6 (17h30 – 19h00)</td>
+                                    <td class="py-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">Đang nhận HS</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-bold text-slate-900">Toán Lớp 8</td>
+                                    <td class="py-3 text-slate-600">Thứ 4 & Thứ 7 (17h30 – 19h00)</td>
+                                    <td class="py-3"><span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">Còn 3 chỗ</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 font-bold text-slate-900">Toán 9 (Ôn thi 10)</td>
+                                    <td class="py-3 text-slate-600">Thứ 2, 4, CN (19h15 – 21h00)</td>
+                                    <td class="py-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">Mở lớp mới</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4">* Phụ huynh cần sắp xếp khung giờ riêng vui lòng gọi/Zalo: <strong class="text-slate-800">0354.099.566</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. BẢN ĐỒ CHỈ ĐƯỜNG & ĐĂNG KÝ HỌC ==================== -->
+    <section id="ban-do" class="py-14 md:py-20 bg-slate-100 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Liên hệ & Chỉ đường trực tiếp</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Địa Chỉ Lớp Học & Đăng Ký Tư Vấn</h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base">Địa chỉ: <strong>SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ</strong> • Hotline/Zalo: <strong class="text-blue-700">0354.099.566</strong></p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Cột trái: Bản đồ Google Maps & Nút dẫn đường -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2">
+                                <span>📍</span> Bản Đồ Đến Lớp Học
+                            </h3>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Phố Vàng, Thanh Sơn</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4">
+                            <strong>SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ</strong> (Phụ huynh bấm nút bên dưới để mở dẫn đường từng bước trên Google Maps).
+                        </p>
+                        <!-- Khung bản đồ Google Maps nhúng -->
+                        <div class="w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                            <iframe
+                                title="Bản đồ lớp học Toán THCS tại SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ"
+                                class="w-full h-full border-0"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                src="https://maps.google.com/maps?q=SN168%20t%E1%BB%95%202%20ph%E1%BB%91%20V%C3%A0ng%20Thanh%20S%C6%A1n%20Ph%C3%BA%20Th%E1%BB%8D&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                            </iframe>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=SN168+tổ+2+phố+Vàng+Thanh+Sơn+Phú+Thọ" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow transition text-sm">
+                            <span>🗺️</span> Mở Google Maps Chỉ Đường
+                        </a>
+                        <a href="tel:0354099566" class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow transition text-sm">
+                            <span>📞</span> Gọi hỏi đường: 0354.099.566
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Biểu mẫu đăng ký học thêm -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <h3 class="font-extrabold text-xl text-slate-900 mb-1">Đăng Ký Học Thử & Tư Vấn</h3>
+                    <p class="text-xs text-slate-500 mb-6">Thầy/Cô sẽ liên hệ lại qua SĐT hoặc Zalo trong thời gian sớm nhất.</p>
+
+                    <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+                        <div>
+                            <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1.5">Họ tên Phụ huynh hoặc Học sinh *</label>
+                            <input id="reg-name" type="text" required placeholder="Ví dụ: Chị Lan (phụ huynh bé Minh)" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="reg-phone" class="block text-xs font-bold text-slate-700 mb-1.5">Số điện thoại / Zalo *</label>
+                                <input id="reg-phone" type="tel" required placeholder="09xx.xxx.xxx" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label for="reg-grade" class="block text-xs font-bold text-slate-700 mb-1.5">Học sinh đang học lớp *</label>
+                                <select id="reg-grade" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm bg-white transition">
+                                    <option value="Lớp 6">Toán Lớp 6</option>
+                                    <option value="Lớp 7">Toán Lớp 7</option>
+                                    <option value="Lớp 8" selected>Toán Lớp 8</option>
+                                    <option value="Lớp 9">Toán Lớp 9 (Thi vào 10)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="reg-note" class="block text-xs font-bold text-slate-700 mb-1.5">Học lực hiện tại / Nhu cầu của con</label>
+                            <textarea id="reg-note" rows="3" placeholder="Ví dụ: Con cần củng cố phần Hình học và luyện đề giữa kỳ..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold py-3.5 rounded-xl shadow-md hover:shadow-lg transition text-sm">
+                            Gửi Đăng Ký Tư Vấn
+                        </button>
+                    </form>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+                        <p class="text-xs text-slate-500">Hoặc liên hệ trực tiếp qua Zalo:</p>
+                        <a href="https://zalo.me/0354099566" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-blue-600 hover:text-blue-800 mt-1">
+                            💬 Nhắn Zalo ngay: 0354.099.566
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CHÂN TRANG (FOOTER) ==================== -->
+    <footer class="bg-slate-900 text-slate-300 py-12 pb-24 md:pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2.5 text-white font-extrabold text-lg">
+                    <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">∑</span>
+                    Toán THCS Thanh Sơn
+                </div>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Nền tảng ôn tập Toán lớp 6, 7, 8, 9 kết hợp lớp dạy thêm kèm sát trực tiếp. Giúp học sinh yêu thích môn Toán và tiến bộ vững chắc mỗi ngày.
+                </p>
+            </div>
+            <div class="space-y-2.5 text-sm">
+                <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-3">Thông Tin Liên Hệ</h4>
+                <p>📞 <strong>Hotline / Zalo:</strong> <a href="tel:0354099566" class="text-amber-300 font-bold hover:underline">0354.099.566</a></p>
+                <p>📍 <strong>Địa chỉ:</strong> SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ</p>
+                <p>⏰ <strong>Giờ tư vấn:</strong> 7h30 – 21h30 (Tất cả các ngày trong tuần)</p>
+            </div>
+            <div class="space-y-2 text-sm">
+                <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-3">Truy Cập Nhanh</h4>
+                <ul class="space-y-1.5">
+                    <li><a href="#nhiem-vu" class="hover:text-white transition">🔥 Chuỗi chăm chỉ & Nhiệm vụ hàng ngày</a></li>
+                    <li><a href="#on-tap" class="hover:text-white transition">📚 Kho ôn tập Toán 6, 7, 8, 9</a></li>
+                    <li><a href="#cong-dong" class="hover:text-white transition">🤝 Kết bạn & Chia sẻ tài liệu</a></li>
+                    <li><a href="#ban-do" class="hover:text-white transition">🗺️ Bản đồ chỉ đường đến lớp</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-slate-800 text-center text-xs text-slate-500">
+            © 2026 Lớp Toán THCS Thanh Sơn • SN168, tổ 2, phố Vàng, Thanh Sơn, Phú Thọ • Hotline: 0354.099.566
+        </div>
+    </footer>
+
+    <!-- ==================== CÁC NÚT NỔI CỐ ĐỊNH (STICKY FLOATING BUTTONS) ==================== -->
+    <!-- Góc dưới bên trái: Gọi điện & Zalo -->
+    <div class="fixed bottom-4 left-4 z-40 flex flex-col gap-2.5">
+        <a href="https://zalo.me/0354099566" target="_blank" rel="noopener" title="Nhắn Zalo 0354.099.566" class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2.5 rounded-full shadow-lg hover:scale-105 transition text-xs sm:text-sm">
+            <span class="font-extrabold">Zalo</span>
+            <span class="hidden sm:inline">Nhắn ngay</span>
+        </a>
+        <a href="tel:0354099566" title="Gọi ngay 0354.099.566" class="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-extrabold px-4 py-3 rounded-full shadow-xl hover:scale-105 transition text-xs sm:text-sm">
+            <span class="animate-ring inline-block">📞</span>
+            <span>0354.099.566</span>
+        </a>
+    </div>
+
+    <!-- Góc dưới bên phải: Chỉ đường Google Maps -->
+    <div class="fixed bottom-4 right-4 z-40">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=SN168+tổ+2+phố+Vàng+Thanh+Sơn+Phú+Thọ" target="_blank" rel="noopener" title="Chỉ đường tới SN168, tổ 2, phố Vàng" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-3 rounded-full shadow-xl hover:scale-105 transition text-xs sm:text-sm">
+            <span>🗺️</span>
+            <span>Chỉ đường</span>
+        </a>
+    </div>
+
+    <!-- ==================== MODAL LÀM NHIỆM VỤ TRẮC NGHIỆM (NHIỆM VỤ 2) ==================== -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-lg text-slate-900">📝 Nhiệm Vụ 2: Trắc Nghiệm Nhanh</h3>
+                <button onclick="closeQuizModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- Câu 1 -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-2.5">Câu 1: Khai triển hằng đẳng thức (x + 3)² bằng biểu thức nào sau đây?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q1" value="a" class="accent-blue-600"> <span>x² + 9</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q1" value="b" class="accent-blue-600"> <span>x² + 6x + 9</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q1" value="c" class="accent-blue-600"> <span>x² + 3x + 9</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Câu 2 -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-2.5">Câu 2: Nghiệm của phương trình 2x - 10 = 0 là:</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q2" value="a" class="accent-blue-600"> <span>x = 5</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q2" value="b" class="accent-blue-600"> <span>x = -5</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white cursor-pointer">
+                            <input type="radio" name="q2" value="c" class="accent-blue-600"> <span>x = 10</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeQuizModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">Để sau</button>
+                <button onclick="submitQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow">Nộp bài & Nhận +20 XP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CHIA SẺ TÀI LIỆU MỚI ==================== -->
+    <div id="share-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-lg text-slate-900">📤 Chia Sẻ Tài Liệu Với Bạn Bè</h3>
+                <button onclick="closeShareModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+            </div>
+            <form id="share-doc-form" onsubmit="handleShareDoc(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề tài liệu *</label>
+                    <input id="doc-title" type="text" required placeholder="Ví dụ: Tóm tắt công thức Hình học lớp 8..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Khối lớp</label>
+                        <select id="doc-grade" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <option value="Lớp 6">Lớp 6</option>
+                            <option value="Lớp 7">Lớp 7</option>
+                            <option value="Lớp 8" selected>Lớp 8</option>
+                            <option value="Lớp 9">Lớp 9</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Phạm vi chia sẻ</label>
+                        <select id="doc-scope" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <option value="Công khai toàn khối">Công khai toàn khối</option>
+                            <option value="Chỉ danh sách bạn bè">Chỉ danh sách bạn bè</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn / Mẹo ghi nhớ *</label>
+                    <textarea id="doc-desc" rows="3" required placeholder="Viết vài dòng chia sẻ nội dung tài liệu cho các bạn..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeShareModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow">Đăng chia sẻ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT XỬ LÝ TƯƠNG TÁC ==================== -->
+    <script>
+        // Trạng thái học tập của học sinh (Demo tương tác trực tiếp)
+        const studentState = {
+            streak: 7,
+            xp: 240,
+            quest1Done: true,
+            quest2Done: false,
+            quest3Done: false,
+            rewardClaimed: false
+        };
+
+        // Dữ liệu ôn tập mẫu cho 4 khối lớp 6, 7, 8, 9
+        const gradeData = {
+            6: {
+                title: 'Toán Lớp 6 – Chuyên đề: Số Nguyên & Quy Tắc Dấu Ngoặc',
+                formula: 'a - (b - c) = a - b + c  |  (-a) · (-b) = a · b',
+                topics: ['Tập hợp số tự nhiên & Lũy thừa', 'Tính chia hết, ƯCLN và BCNN', 'Số nguyên âm & Quy tắc chuyển vế', 'Hình học trực quan: Chu vi & Diện tích'],
+                question: 'Tính nhanh giá trị biểu thức: A = 25 · (-4) + 25 · (-6)',
+                answer: 'A = 25 · [(-4) + (-6)] = 25 · (-10) = -250.'
+            },
+            7: {
+                title: 'Toán Lớp 7 – Chuyên đề: Tam Giác Bằng Nhau & Số Hữu Tỉ',
+                formula: '3 trường hợp bằng nhau của tam giác: c.c.c  •  c.g.c  •  g.c.g',
+                topics: ['Số hữu tỉ & Lũy thừa của số hữu tỉ', 'Tỉ lệ thức & Tính chất dãy tỉ số bằng nhau', 'Góc ở vị trí đặc biệt & Đường thẳng song song', 'Tam giác cân & Đường trung trực'],
+                question: 'Tìm x biết: x / 3 = 12 / 9',
+                answer: 'Ta có: 9x = 3 · 12 = 36 ⇒ x = 36 : 9 = 4.'
+            },
+            8: {
+                title: 'Toán Lớp 8 – Chuyên đề: Hằng Đẳng Thức & Định Lý Thales',
+                formula: '(A + B)² = A² + 2AB + B²  |  A² - B² = (A - B)(A + B)',
+                topics: ['7 Hằng đẳng thức đáng nhớ', 'Phân tích đa thức thành nhân tử', 'Tứ giác: Hình bình hành, Hình chữ nhật, Hình thoi', 'Định lý Thales & Tam giác đồng dạng'],
+                question: 'Phân tích đa thức sau thành nhân tử: x² - 9y²',
+                answer: 'Áp dụng hiệu hai bình phương: x² - (3y)² = (x - 3y)(x + 3y).'
+            },
+            9: {
+                title: 'Toán Lớp 9 – Trọng Tâm Ôn Thi Vào Lớp 10 THPT Phú Thọ',
+                formula: 'Phương trình ax² + bx + c = 0 (a ≠ 0): Δ = b² - 4ac  |  Vi-ét: x₁ + x₂ = -b/a, x₁x₂ = c/a',
+                topics: ['Rút gọn biểu thức chứa căn bậc hai', 'Hệ phương trình & Giải bài toán bằng cách lập HPT', 'Hàm số y = ax² & Ứng dụng Định lý Vi-ét', 'Tứ giác nội tiếp & Góc với đường tròn'],
+                question: 'Không giải phương trình, tính tổng và tích 2 nghiệm của: x² - 5x + 6 = 0',
+                answer: 'Vì Δ = (-5)² - 4·1·6 = 1 > 0 nên phương trình có 2 nghiệm phân biệt. Theo Vi-ét: x₁ + x₂ = 5 và x₁·x₂ = 6.'
+            }
+        };
+
+        // Hàm hiển thị thông báo Toast đẹp mắt (không dùng alert)
+        function showToast(message, type = 'success') {
+            try {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    info: 'bg-blue-600 text-white',
+                    warning: 'bg-amber-500 text-slate-950'
+                };
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            } catch (err) {
+                console.error('Lỗi hiển thị thông báo:', err);
+            }
+        }
+
+        // Cập nhật giao diện Chuỗi & Tiến độ Nhiệm vụ
+        function updateDashboardUI() {
+            const doneCount = [studentState.quest1Done, studentState.quest2Done, studentState.quest3Done].filter(Boolean).length;
+            const percent = Math.round((doneCount / 3) * 100);
+
+            document.getElementById('header-streak-count').textContent = studentState.streak;
+            document.getElementById('hero-streak-count').textContent = studentState.streak;
+            document.getElementById('streak-big-number').textContent = studentState.streak;
+            document.getElementById('hero-quest-done').textContent = doneCount;
+            document.getElementById('hero-progress-bar').style.width = `${percent}%`;
+            document.getElementById('hero-xp').textContent = `${studentState.xp} XP`;
+            document.getElementById('quest-badge-status').textContent = `Đã xong ${doneCount} / 3 nhiệm vụ`;
+
+            // Cập nhật mốc chuỗi
+            const milestonePct = Math.min(100, Math.round((studentState.streak / 14) * 100));
+            document.getElementById('streak-milestone-text').textContent = `${studentState.streak}/14`;
+            document.getElementById('streak-milestone-bar').style.width = `${milestonePct}%`;
+
+            // Nếu đã xong đủ 3 nhiệm vụ -> Mở khóa nút nhận hộp quà
+            const claimBtn = document.getElementById('claim-reward-btn');
+            const rewardText = document.getElementById('reward-status-text');
+            if (doneCount === 3 && !studentState.rewardClaimed) {
+                claimBtn.disabled = false;
+                claimBtn.textContent = 'Mở quà ngay 🎁';
+                claimBtn.className = 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow cursor-pointer transition shrink-0 animate-bounce';
+                rewardText.textContent = 'Tuyệt vời! Bạn đã xong 3/3 nhiệm vụ, bấm để nhận +50 XP & thắp sáng chuỗi!';
+            } else if (studentState.rewardClaimed) {
+                claimBtn.disabled = true;
+                claimBtn.textContent = 'Đã nhận ✓';
+                claimBtn.className = 'bg-emerald-100 text-emerald-700 text-xs font-extrabold px-4 py-2 rounded-xl shrink-0';
+                rewardText.textContent = 'Bạn đã giữ lửa thành công hôm nay! Hẹn gặp lại ngày mai nhé.';
+            } else {
+                const remaining = 3 - doneCount;
+                rewardText.textContent = `Hoàn thành nốt ${remaining} nhiệm vụ để mở khóa +50 XP & giữ lửa chuỗi!`;
+            }
+        }
+
+        // Mở / Đóng Modal Trắc nghiệm (Nhiệm vụ 2)
+        function openQuizModal() {
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuizModal() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+        function submitQuiz() {
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (!q1 || !q2) {
+                showToast('Bạn hãy chọn đáp án cho cả 2 câu hỏi nhé!', 'warning');
+                return;
+            }
+            if (q1.value === 'b' && q2.value === 'a') {
+                closeQuizModal();
+                if (!studentState.quest2Done) {
+                    studentState.quest2Done = true;
+                    studentState.xp += 20;
+                    // Cập nhật thẻ nhiệm vụ 2 thành đã hoàn thành
+                    const card = document.getElementById('quest-2-card');
+                    card.className = 'flex items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200';
+                    document.getElementById('quest-2-icon').className = 'w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold';
+                    document.getElementById('quest-2-icon').textContent = '✓';
+                    const btn = document.getElementById('quest-2-btn');
+                    btn.textContent = 'Xong';
+                    btn.disabled = true;
+                    btn.className = 'text-xs font-extrabold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg shrink-0';
+                    updateDashboardUI();
+                }
+                showToast('Chính xác tuyệt đối! Bạn nhận được +20 XP 🎉', 'success');
+            } else {
+                showToast('Chưa đúng hết rồi, gợi ý: (x+3)² = x² + 6x + 9 và 2x = 10 ⇒ x = 5 nhé!', 'warning');
+            }
+        }
+
+        // Hoàn thành nhiệm vụ 3 khi học sinh Thả tim hoặc Chia sẻ tài liệu
+        function completeQuest3() {
+            if (!studentState.quest3Done) {
+                studentState.quest3Done = true;
+                studentState.xp += 15;
+                const card = document.getElementById('quest-3-card');
+                card.className = 'flex items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200';
+                document.getElementById('quest-3-icon').className = 'w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold';
+                document.getElementById('quest-3-icon').textContent = '✓';
+                const btn = document.getElementById('quest-3-btn');
+                btn.textContent = 'Xong';
+                btn.className = 'text-xs font-extrabold text-emerald-700 bg-emerald-100 px-3 py-1.5 rounded-lg shrink-0 pointer-events-none';
+                updateDashboardUI();
+                showToast('Hoàn thành Nhiệm vụ 3! Nhận +15 XP 🎉', 'success');
+            }
+        }
+
+        // Mở hộp quà cuối ngày -> Tăng chuỗi lên +1 ngày
+        function claimDailyReward() {
+            if (studentState.rewardClaimed) return;
+            studentState.rewardClaimed = true;
+            studentState.xp += 50;
+            studentState.streak += 1;
+            const todayFire = document.getElementById('today-fire-icon');
+            todayFire.className = 'w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shadow-md scale-110 transition-all';
+            todayFire.textContent = '🔥';
+            updateDashboardUI();
+            showToast(`🔥 Chúc mừng! Bạn đã đạt chuỗi ${studentState.streak} ngày liên tiếp & nhận +50 XP!`, 'success');
+        }
+
+        // Chọn khối lớp ôn tập (6, 7, 8, 9)
+        function selectGrade(grade) {
+            const data = gradeData[grade];
+            if (!data) return;
+
+            // Đổi trạng thái nút tab
+            document.querySelectorAll('.grade-tab').forEach(btn => {
+                if (Number(btn.dataset.grade) === grade) {
+                    btn.className = 'grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'grade-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition';
+                }
+            });
+
+            // Render nội dung bài học mẫu
+            const box = document.getElementById('grade-preview-box');
+            box.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 text-xs font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-full">Bài ôn tập tiêu biểu</div>
+                        <h3 class="text-xl font-extrabold text-slate-900">${data.title}</h3>
+                        <div class="bg-white border border-blue-200 rounded-2xl p-4">
+                            <div class="text-xs font-bold text-slate-400 uppercase mb-1">Công thức cốt lõi cần nhớ</div>
+                            <div class="font-mono font-bold text-blue-800 text-sm sm:text-base">${data.formula}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Các chuyên đề trọng tâm lớp ${grade}:</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${data.topics.map(t => `<div class="flex items-center gap-2 text-sm text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200/70"><span class="text-blue-600 font-bold">•</span> ${t}</div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase text-orange-600">✍️ Bài tập tự luyện nhanh</span>
+                            <span class="text-xs text-slate-400">Lớp ${grade}</span>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm sm:text-base">${data.question}</p>
+                        <div id="grade-answer-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm text-emerald-900">
+                            <strong>Hướng dẫn giải:</strong> ${data.answer}
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="document.getElementById('grade-answer-box').classList.toggle('hidden')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                                Xem gợi ý / Đáp án
+                            </button>
+                            <button onclick="showToast('Đã tải phiếu bài tập Toán lớp ${grade} (PDF)!', 'info')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                                📥 Tải phiếu PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Tương tác Cộng đồng: Nhắc bạn học bài & Kết bạn
+        function nudgeFriend(btn, name) {
+            btn.disabled = true;
+            btn.textContent = '✓ Đã nhắc';
+            btn.className = 'text-xs font-bold bg-slate-200 text-slate-500 px-2.5 py-1.5 rounded-lg shrink-0';
+            showToast(`Đã gửi lời nhắc giữ chuỗi tới ${name} 🔔`, 'info');
+        }
+
+        function addFriend(btn, name) {
+            btn.disabled = true;
+            btn.textContent = '✓ Bạn bè';
+            btn.className = 'text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1.5 rounded-lg shrink-0';
+            showToast(`Bạn và ${name} đã trở thành bạn bè học tập! 🤝`, 'success');
+        }
+
+        // Thả tim tài liệu
+        function likeDocument(btn) {
+            const countEl = btn.querySelector('.like-count');
+            const isLiked = btn.dataset.liked === 'true';
+            if (!isLiked) {
+                countEl.textContent = Number(countEl.textContent) + 1;
+                btn.dataset.liked = 'true';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-600 text-xs font-bold transition';
+                completeQuest3();
+            } else {
+                countEl.textContent = Number(countEl.textContent) - 1;
+                btn.dataset.liked = 'false';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition';
+            }
+        }
+
+        // Modal chia sẻ tài liệu mới
+        function openShareModal() {
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+        function handleShareDoc(e) {
+            e.preventDefault();
+            const title = document.getElementById('doc-title').value.trim();
+            const grade = document.getElementById('doc-grade').value;
+            const scope = document.getElementById('doc-scope').value;
+            const desc = document.getElementById('doc-desc').value.trim();
+            if (!title || !desc) return;
+
+            const list = document.getElementById('shared-docs-list');
+            const article = document.createElement('article');
+            article.className = 'bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-sm';
+            article.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">MK</div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Minh Khôi (Bạn) <span class="font-normal text-slate-500">• ${grade}</span></div>
+                            <div class="text-xs text-slate-400">${scope} • Vừa xong</div>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                        ⏳ Chờ thầy/cô duyệt
+                    </span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-base"></h4>
+                <p class="text-sm text-slate-600 mt-1"></p>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <button onclick="likeDocument(this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition">
+                        <span>❤️</span> <span class="like-count">1</span> Thích
+                    </button>
+                    <span class="text-xs font-semibold text-emerald-600">Đã đăng lên cộng đồng</span>
+                </div>
+            `;
+            // Dùng textContent để tránh XSS
+            article.querySelector('h4').textContent = title;
+            article.querySelector('p').textContent = desc;
+            list.prepend(article);
+
+            document.getElementById('share-doc-form').reset();
+            closeShareModal();
+            completeQuest3();
+            showToast('Chia sẻ tài liệu thành công! Thầy/Cô sẽ duyệt nhanh sớm nhất.', 'success');
+        }
+
+        // Xử lý biểu mẫu đăng ký tư vấn học thêm
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const grade = document.getElementById('reg-grade').value;
+            document.getElementById('register-form').reset();
+            showToast(`Cảm ơn ${name}! Thầy/Cô đã nhận đăng ký ${grade} và sẽ gọi lại từ số 0354.099.566.`, 'success');
+        }
+
+        // Xử lý mở/đóng menu trên điện thoại
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Khởi tạo giao diện ban đầu khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            selectGrade(8);
+            updateDashboardUI();
+        });
+    </script>
+</body>
+</html>
